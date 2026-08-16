@@ -17,6 +17,8 @@ from openai import OpenAI
 
 from PIL import Image
 
+import re
+
 # ADSP 32027 - GENERATIVE AI: PRINCIPLES AND APPLICATIONS
 # FINAL PROJECT
 # APPLICATION CONFIGURATION
@@ -94,7 +96,6 @@ def get_device():
 
 
 DEVICE = get_device()
-
 
 # ADSP 32027 - GENERATIVE AI: PRINCIPLES AND APPLICATIONS
 # FINAL PROJECT
@@ -517,8 +518,10 @@ Instructions:
 - Do not invent or alter product categories, prices, features, ratings, availability, or other product details.
 - If the retrieved candidates appear weak or inconsistent, say that the visual search produced uncertain matches.
 - Keep the response concise and conversational.
+- Keep the response to approximately 2 short paragraphs or 5-7 concise sentences.
 - Briefly describe the top three retrieved candidates using supported product metadata.
-- Summarize the remaining candidates as lower-ranked alternatives without over-explaining the similarity scores.
+- Mention the remaining candidates only as lower-ranked alternatives.
+- Do not reproduce URLs or long metadata fields in the recommendation.
 
 RETRIEVED PRODUCT EVIDENCE:
 {product_evidence}
@@ -551,8 +554,11 @@ def generate_image_rag_response(
     return generate_llm_response(
         system_message=(
             "You are a careful e-commerce product assistant. "
-            "Use retrieved product evidence as the factual basis "
-            "for recommendations and do not invent unsupported details."
+            "You cannot directly see the user's uploaded image. "
+            "A CLIP retrieval system has already analyzed the image. "
+            "Use only the resulting rankings, similarity scores, and "
+            "product metadata as evidence. "
+            "Do not invent visual observations."
         ),
         user_prompt=prompt,
     )
@@ -845,6 +851,8 @@ Instructions:
 - Ignore unrelated marketplace boilerplate and malformed metadata.
 - If the evidence does not adequately answer the request, say so.
 - Keep the response concise and conversational.
+- Keep the response to approximately 2 short paragraphs or 5-7 concise sentences.
+- Do not reproduce URLs or long metadata fields in the recommendation.
 
 {example}
 
@@ -891,6 +899,139 @@ def generate_rag_response(
             "for recommendations and do not invent unsupported details."
         ),
         user_prompt=prompt,
+    )
+
+# ADSP 32027 - GENERATIVE AI: PRINCIPLES AND APPLICATIONS
+# FINAL PROJECT
+# FORMAT PRODUCT DETAILS FOR DISPLAY
+
+def format_product_details(rag_context):
+    """
+    Convert the stored RAG context into a cleaner,
+    human-readable product-details display.
+    """
+
+    if not isinstance(rag_context, str) or not rag_context.strip():
+        return "No additional product details are available."
+
+    labels = [
+        "Product Name",
+        "Category",
+        "Selling Price",
+        "Model Number",
+        "About Product",
+        "Product Specification",
+        "Technical Details",
+        "Product URL",
+    ]
+
+    label_pattern = "|".join(
+        re.escape(label)
+        for label in labels
+    )
+
+    pattern = (
+        rf"({label_pattern}):\s*"
+        rf"(.*?)"
+        rf"(?=(?:{label_pattern}):|$)"
+    )
+
+    matches = re.findall(
+        pattern,
+        rag_context,
+        flags=re.DOTALL,
+    )
+
+    details = {
+        label: value.strip()
+        for label, value in matches
+        if value.strip()
+    }
+
+    output = []
+
+    simple_fields = [
+        "Product Name",
+        "Category",
+        "Selling Price",
+        "Model Number",
+    ]
+
+    for field in simple_fields:
+        if field in details:
+            output.append(
+                f"**{field}:** {details[field]}"
+            )
+
+    if "About Product" in details:
+
+        about_items = [
+            item.strip()
+            for item in details[
+                "About Product"
+            ].split("|")
+            if item.strip()
+               and "make sure this fits" not in item.lower()
+        ]
+
+        if about_items:
+
+            output.append(
+                "\n**About Product:**"
+            )
+
+            for item in about_items:
+                output.append(
+                    f"- {item}"
+                )
+
+    if "Product Specification" in details:
+
+        spec_items = [
+            item.strip()
+            for item in details[
+                "Product Specification"
+            ].split("|")
+            if item.strip()
+        ]
+
+        if spec_items:
+
+            output.append(
+                "\n**Product Specifications:**"
+            )
+
+            for item in spec_items:
+
+                cleaned_item = re.sub(
+                    r"(?<=[a-z])(?=[A-Z])",
+                    " ",
+                    item,
+                )
+
+                cleaned_item = re.sub(
+                    r"(?<=\d)(?=[A-Za-z])",
+                    " ",
+                    cleaned_item,
+                )
+
+                cleaned_item = re.sub(
+                    r":(?=\S)",
+                    ": ",
+                    cleaned_item,
+                )
+
+                output.append(
+                    f"- {cleaned_item}"
+                )
+
+    if "Product URL" in details:
+        output.append(
+            f"\n**Product URL:** {details['Product URL']}"
+        )
+
+    return "\n".join(
+        output
     )
 
 # ADSP 32027 - GENERATIVE AI: PRINCIPLES AND APPLICATIONS
@@ -1166,6 +1307,15 @@ with text_tab:
                                 f"{product['Hybrid Score']:.3f}"
                             )
 
+                            with st.expander(
+                                    "View Product Details"
+                            ):
+                                st.markdown(
+                                    format_product_details(
+                                        product["rag_context"]
+                                    )
+                                )
+
                             product_url = product[
                                 "Product Url"
                             ]
@@ -1363,6 +1513,15 @@ with image_tab:
                                 f"{product['Image Similarity Score']:.3f}"
                             )
 
+                            with st.expander(
+                                    "View Product Details"
+                            ):
+                                st.markdown(
+                                    format_product_details(
+                                        product["rag_context"]
+                                    )
+                                )
+
                             product_url = product[
                                 "Product Url"
                             ]
@@ -1420,7 +1579,9 @@ with st.expander(
 
     st.write(
         "The top retrieved products provide grounded evidence "
-        "to a local Llama 3.1 model through Ollama."
+        "to the language-model layer. Local execution uses "
+        "Llama 3.1 through Ollama, while the hosted Streamlit "
+        "deployment uses OpenAI for cloud-accessible inference."
     )
 
     st.write(
