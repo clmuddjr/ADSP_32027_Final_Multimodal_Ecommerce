@@ -1132,7 +1132,27 @@ div[data-testid="stForm"] {
 }
 div[data-testid="stTextInput"] label p {
     font-weight: 700;
+    font-size: 1.15rem;
 }
+div[data-testid="stMarkdownContainer"] p {
+    font-size: 1.05rem;
+    line-height: 1.6;
+}
+
+div[data-testid="stFileUploader"] label p {
+    font-weight: 700;
+    font-size: 1.15rem;
+}
+
+.st-key-image_upload_panel {
+    background-color: #F5F8FC;
+    border: 1px solid #DCE5EF;
+    border-radius: 14px;
+    padding: 1.2rem 1.3rem;
+    margin-bottom: 1rem;
+}
+
+
 </style>
 
 <div class="chamor-banner">
@@ -1171,7 +1191,7 @@ with text_tab:
     ):
 
         user_query = st.text_input(
-            "What are you looking for?",
+            "What product options can we help you find?",
             placeholder="For example: a pink lunch box",
         )
 
@@ -1243,8 +1263,17 @@ with text_tab:
                     "ChaMor's Recommendation"
                 )
 
-                st.write(
-                    rag_response
+                st.markdown(
+                    f"""
+                    <div style="
+                        font-size: 1.08rem;
+                        line-height: 1.65;
+                        margin-bottom: 1rem;
+                    ">
+                        {rag_response}
+                    </div>
+                    """,
+                    unsafe_allow_html=True,
                 )
 
                 st.subheader(
@@ -1347,20 +1376,19 @@ with text_tab:
 
 with image_tab:
 
-    st.write(
-        "Upload a product image and the system will search "
-        "for visually similar products in the development catalog."
-    )
+    with st.container(
+            key="image_upload_panel"
+    ):
 
-    uploaded_image = st.file_uploader(
-        "Upload a product image",
-        type=[
-            "jpg",
-            "jpeg",
-            "png",
-            "webp",
-        ],
-    )
+        uploaded_image = st.file_uploader(
+            "What product image can we help you match?",
+            type=[
+                "jpg",
+                "jpeg",
+                "png",
+                "webp",
+            ],
+        )
 
     if uploaded_image is not None:
 
@@ -1444,8 +1472,17 @@ with image_tab:
                     "ChaMor's Recommendation"
                 )
 
-                st.write(
-                    image_rag_response
+                st.markdown(
+                    f"""
+                    <div style="
+                        font-size: 1.08rem;
+                        line-height: 1.65;
+                        margin-bottom: 1rem;
+                    ">
+                        {image_rag_response}
+                    </div>
+                    """,
+                    unsafe_allow_html=True,
                 )
 
                 st.subheader(
