@@ -13,9 +13,9 @@ import torch
 import open_clip
 
 from ollama import chat
+from openai import OpenAI
 
 from PIL import Image
-
 
 # ADSP 32027 - GENERATIVE AI: PRINCIPLES AND APPLICATIONS
 # FINAL PROJECT
@@ -30,6 +30,7 @@ st.set_page_config(
 MODEL_NAME = "ViT-B-32-quickgelu"
 PRETRAINED_CHECKPOINT = "openai"
 LLM_MODEL = "llama3.1"
+OPENAI_MODEL = "gpt-5-mini"
 
 TEXT_WEIGHT = 0.60
 IMAGE_WEIGHT = 0.40
@@ -160,6 +161,80 @@ def load_project_artifacts():
         image_mapping,
     )
 
+# ADSP 32027 - GENERATIVE AI: PRINCIPLES AND APPLICATIONS
+# FINAL PROJECT
+# SELECT LLM BACKEND
+
+def use_openai_cloud():
+    """
+    Return True when an OpenAI API key is available through
+    Streamlit secrets. Otherwise use the local Ollama backend.
+    """
+
+    try:
+        return bool(
+            st.secrets.get(
+                "OPENAI_API_KEY",
+                ""
+            )
+        )
+
+    except Exception:
+        return False
+
+# ADSP 32027 - GENERATIVE AI: PRINCIPLES AND APPLICATIONS
+# FINAL PROJECT
+# GENERATE RESPONSE WITH AVAILABLE LLM BACKEND
+
+def generate_llm_response(
+        system_message,
+        user_prompt,
+):
+    """
+    Use OpenAI when a Streamlit Cloud API key is available.
+    Otherwise use the local Ollama Llama 3.1 model.
+    """
+
+    if use_openai_cloud():
+
+        client = OpenAI(
+            api_key=st.secrets[
+                "OPENAI_API_KEY"
+            ]
+        )
+
+        response = client.responses.create(
+            model=OPENAI_MODEL,
+            instructions=system_message,
+            input=user_prompt,
+        )
+
+        return (
+            response
+            .output_text
+            .strip()
+        )
+
+    response = chat(
+        model=LLM_MODEL,
+        messages=[
+            {
+                "role": "system",
+                "content": system_message,
+            },
+            {
+                "role": "user",
+                "content": user_prompt,
+            },
+        ],
+    )
+
+    return (
+        response
+        .message
+        .content
+        .strip()
+    )
 
 # ADSP 32027 - GENERATIVE AI: PRINCIPLES AND APPLICATIONS
 # FINAL PROJECT
@@ -473,31 +548,13 @@ def generate_image_rag_response(
         evidence
     )
 
-    response = chat(
-        model=LLM_MODEL,
-        messages=[
-            {
-                "role": "system",
-                "content": (
-                    "You are a careful e-commerce product assistant. "
-                    "You cannot directly see the user's uploaded image. "
-                    "A CLIP retrieval system has already analyzed the image. "
-                    "Use only the resulting rankings, similarity scores, and "
-                    "product metadata as evidence. Do not invent visual observations."
-                ),
-            },
-            {
-                "role": "user",
-                "content": prompt,
-            },
-        ],
-    )
-
-    return (
-        response
-        .message
-        .content
-        .strip()
+    return generate_llm_response(
+        system_message=(
+            "You are a careful e-commerce product assistant. "
+            "Use retrieved product evidence as the factual basis "
+            "for recommendations and do not invent unsupported details."
+        ),
+        user_prompt=prompt,
     )
 
 # ADSP 32027 - GENERATIVE AI: PRINCIPLES AND APPLICATIONS
@@ -827,31 +884,14 @@ def generate_rag_response(
         product_evidence=evidence,
     )
 
-    response = chat(
-        model=LLM_MODEL,
-        messages=[
-            {
-                "role": "system",
-                "content": (
-                    "You are a careful e-commerce product assistant. "
-                    "Use retrieved product evidence as the factual basis "
-                    "for recommendations and do not invent unsupported details."
-                ),
-            },
-            {
-                "role": "user",
-                "content": prompt,
-            },
-        ],
+    return generate_llm_response(
+        system_message=(
+            "You are a careful e-commerce product assistant. "
+            "Use retrieved product evidence as the factual basis "
+            "for recommendations and do not invent unsupported details."
+        ),
+        user_prompt=prompt,
     )
-
-    return (
-        response
-        .message
-        .content
-        .strip()
-    )
-
 
 # ADSP 32027 - GENERATIVE AI: PRINCIPLES AND APPLICATIONS
 # FINAL PROJECT
