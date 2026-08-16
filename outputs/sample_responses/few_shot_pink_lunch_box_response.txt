@@ -1,0 +1,15 @@
+ADSP 32027 FINAL PROJECT
+FEW-SHOT GROUNDED RAG RESPONSE
+
+Model: llama3.1
+
+User Query:
+a pink lunch box
+
+Response:
+Based on your request for a pink lunch box, I recommend the LEGO Lunch Box, Medium Pink (rank 1) as the strongest match because the evidence explicitly identifies it as "Medium Pink" and suitable for carrying lunch.
+
+While the other products listed may be suitable for children or have fun designs, they do not specifically match your request for a pink lunch box.
+
+Generation Time:
+1.39 seconds

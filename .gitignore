@@ -1,0 +1,14 @@
+__pycache__/
+.ipynb_checkpoints/
+.DS_Store
+.env
+*.log
+*.tmp
+chroma_db/
+chroma_db_bonus/
+venv/
+
+# Local archives and development notebooks
+data/archive/
+notebooks/new.ipynb
+notebooks/old_notebooks/

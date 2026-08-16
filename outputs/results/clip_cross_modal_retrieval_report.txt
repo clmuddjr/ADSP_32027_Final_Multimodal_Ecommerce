@@ -1,0 +1,16 @@
+CLIP CROSS-MODAL RETRIEVAL EVALUATION
+
+Evaluation products: 1,996
+
+TEXT-TO-IMAGE RETRIEVAL
+Recall@1:  0.4659 (46.59%)
+Recall@5:  0.7194 (71.94%)
+Recall@10: 0.8121 (81.21%)
+
+IMAGE-TO-TEXT RETRIEVAL
+Recall@1:  0.4955 (49.55%)
+Recall@5:  0.7495 (74.95%)
+Recall@10: 0.8241 (82.41%)
+
+INTERPRETATION
+Image-to-text retrieval performed slightly better at each evaluated cutoff.

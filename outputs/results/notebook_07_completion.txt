@@ -1,0 +1,13 @@
+ADSP 32027 FINAL PROJECT
+NOTEBOOK 07 - LLM AND RETRIEVAL-AUGMENTED GENERATION
+
+Start time: 2026-08-14 21:21:36
+End time: 2026-08-14 21:23:23
+Elapsed seconds: 107.89
+Elapsed minutes: 1.80
+
+Local language model: llama3.1
+Selected prompting strategy: Few-Shot
+Final responses generated: 5
+
+Status: COMPLETED SUCCESSFULLY

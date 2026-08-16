@@ -1,0 +1,21 @@
+ADSP 32027 FINAL PROJECT
+ZERO-SHOT GROUNDED RAG RESPONSE
+
+Model: llama3.1
+
+User Query:
+a pink lunch box
+
+Response:
+Based on your request for a pink lunch box, I recommend:
+
+1. **LEGO Lunch Box, Medium Pink** ($11.29) - This is a perfect match! It's a classic LEGO block lunch box in medium pink color, designed to be fun and functional.
+
+As an alternative, if you're looking for something more affordable or with additional features, consider:
+
+2. **Wildkin Kids Insulated Lunch Box** ($10.88) - Although not specifically mentioned as "pink," it comes in various patterns, including ones with wild animals that might appeal to kids. It's also insulated and has a zippered front pocket.
+
+I couldn't find any other products that exactly match your request for a pink lunch box.
+
+Generation Time:
+5.33 seconds

@@ -1,0 +1,13 @@
+ADSP 32027 FINAL PROJECT
+NOTEBOOK 06 - NATURAL-LANGUAGE FAISS PRODUCT RETRIEVAL
+
+Start time: 2026-08-14 19:37:22
+End time: 2026-08-14 19:37:27
+Elapsed seconds: 4.45
+Elapsed minutes: 0.07
+
+Queries evaluated: 5
+Top-k retrieval: 5
+Selected hybrid configuration: 60_text_40_image
+
+Status: COMPLETED SUCCESSFULLY
